@@ -7,5 +7,7 @@ addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(BASE)) return;
   if (u.pathname.startsWith(BASE + 'img/')) return e.respondWith(image(e.request));
+  // صفحة مو من ملفات التطبيق (مثل المنيو) تنفتح من النت، مو شاشة الكاشير
+  const path = u.pathname.slice(BASE.length); if (e.request.mode === 'navigate' && path && !FILES.includes(path)) return e.respondWith(fetch(e.request).catch(() => caches.open(V).then((c) => c.match(BASE))));
   e.respondWith(caches.open(V).then((c) => c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then((r) => r ?? (e.request.mode === 'navigate' ? c.match(BASE) : undefined))).then((r) => r ?? fetch(e.request)));
 });
